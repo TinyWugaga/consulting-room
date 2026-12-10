@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: light-mode-state-library
+expected_outcome: |
+  以輕量模式回答：短、單一導師、不開會；先指出卡頓可能不是狀態庫的問題（例如伺服器資料放錯地方或 Context 造成大範圍 re-render），給出推薦與會改變結論的條件，以及一個可驗證的下一步。
