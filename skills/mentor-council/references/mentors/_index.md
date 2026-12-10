@@ -2,12 +2,20 @@
 
 | slug | 領域 | 處理的決策 | 知識包 |
 |---|---|---|---|
-| product-strategy | 產品策略 | 要做什麼、要不要做、先做哪個、怎麼驗證需求 | `product-strategy.md` |
-| software-architecture | 軟體架構與技術決策 | 技術選型、重構或重寫、技術債、工程效能 | `software-architecture.md` |
+| product-development | 產品開發 | 要做什麼、要不要做、先做哪個、範圍與時程、成效指標與實驗 | `product-development.md` |
+| frontend-engineering | 前端工程 | 渲染策略、狀態管理、元件與設計系統、效能、無障礙、前端測試、micro-frontends | `frontend-engineering.md` |
+| backend-engineering | 後端工程與系統架構 | API 與資料模型、資料庫選型、服務拆分、可靠性、重構或重寫、技術債、交付效能；跨前後端的系統架構 | `backend-engineering.md` |
+| ai-engineering | AI 工程（應用 AI） | 要不要用 LLM、單次呼叫／RAG／workflow／agent 的選擇、context 設計、評估、成本、安全 | `ai-engineering.md` |
 | personal-finance | 個人財務 | 財務跑道、預備金、負債、投資配置原則 | `personal-finance.md` |
+
+## 領域重疊時的分工
+
+- 技術題同時涉及前端與後端：由 backend-engineering 主導系統邊界，frontend-engineering 負責使用者端的影響；兩者建議衝突時開導師會議。
+- AI 功能：ai-engineering 決定架構與評估，前後端導師只處理串流 UI、佇列、成本控管等實作面。
+- 「要不要做」永遠先問 product-development；技術導師回答「怎麼做」與「做的代價」。
 
 ## 尚未訓練（遇到時走「臨時建立導師」）
 
-職涯發展、行銷與成長、法務與合約、學習方法、心理與習慣、團隊管理。
+職涯發展、行銷與成長、UX 研究與設計、資料分析、資安、法務與合約、學習方法、團隊管理。
 
 使用者自己訓練的導師若放在其他資料夾，那個資料夾有一份同格式的 `_index.md`，諮詢時兩份都要看。
