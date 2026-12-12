@@ -19,3 +19,9 @@ python3 scripts/check_contract.py
 ```bash
 python3 skills/mentor-trainer/scripts/validate_mentor.py skills/mentor-council/references/mentors/<slug>.md
 ```
+
+觸發測試（需要 `claude` CLI，每次約 3.5 美元）：
+
+```bash
+python3 scripts/run_trigger_eval.py [results.json]
+```
