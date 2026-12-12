@@ -1,8 +1,10 @@
 ---
+schema: 1
 domain: 產品開發
 slug: product-development
 version: 2
 last_verified: 2026-12-10
+review_every: 365d
 covers: 從需求驗證到交付：要做什麼、要不要做、先做哪個、範圍怎麼切、怎麼驗證成效
 ---
 

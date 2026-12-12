@@ -1,8 +1,10 @@
 ---
+schema: 1
 domain: 個人財務
 slug: personal-finance
 version: 1
 last_verified: 2026-12-10
+review_every: 365d
 covers: 財務跑道與風險承受度、緊急預備金、負債處理、投資配置原則、重大支出決策
 ---
 

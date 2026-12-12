@@ -1,8 +1,10 @@
 ---
+schema: 1
 domain: 前端工程
 slug: frontend-engineering
 version: 1
 last_verified: 2026-12-10
+review_every: 180d
 covers: 前端架構、渲染策略、狀態管理、元件與設計系統、效能、無障礙、前端測試、前端團隊拆分（micro-frontends、monorepo）
 ---
 

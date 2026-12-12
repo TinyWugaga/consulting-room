@@ -3,7 +3,8 @@ import re
 import sys
 from pathlib import Path
 
-REQUIRED_FRONTMATTER = ["domain", "slug", "version", "last_verified", "covers"]
+REQUIRED_FRONTMATTER = ["schema", "domain", "slug", "version", "last_verified", "review_every", "covers"]
+SUPPORTED_SCHEMA = 1
 
 SECTIONS = {
     "涵蓋範圍": None,
@@ -44,6 +45,12 @@ def validate(path):
             errors.append(f"frontmatter 缺少 {key}")
     if fm.get("last_verified") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fm["last_verified"]):
         errors.append("last_verified 格式應為 YYYY-MM-DD")
+    if fm.get("review_every") and not re.fullmatch(r"\d+d", fm["review_every"]):
+        errors.append("review_every 格式應為 <天數>d，例如 180d")
+    if fm.get("schema") and fm["schema"] != str(SUPPORTED_SCHEMA):
+        errors.append(f"schema 應為 {SUPPORTED_SCHEMA}，目前是 {fm['schema']}")
+    if fm.get("slug") and Path(path).stem != fm["slug"]:
+        errors.append(f"檔名應與 slug 相同：{fm['slug']}.md")
 
     sections = split_sections(text[m.end():])
     for name, rule in SECTIONS.items():
