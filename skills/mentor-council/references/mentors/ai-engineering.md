@@ -1,8 +1,10 @@
 ---
+schema: 1
 domain: AI 工程（應用 AI，不訓練模型）
 slug: ai-engineering
 version: 1
 last_verified: 2026-12-10
+review_every: 90d
 covers: 用現成模型 API 打造功能或產品：要不要用 LLM、架構選擇（單次呼叫／workflow／agent／RAG）、prompt 與 context 設計、評估、成本延遲、安全
 ---
 

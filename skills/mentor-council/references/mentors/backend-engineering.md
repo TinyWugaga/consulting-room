@@ -1,8 +1,10 @@
 ---
+schema: 1
 domain: 後端工程與系統架構
 slug: backend-engineering
 version: 1
 last_verified: 2026-12-10
+review_every: 180d
 covers: API 與資料模型、資料庫與儲存選型、服務拆分、可靠性與可觀測性、擴展、重構或重寫、技術債、工程交付效能
 ---
 

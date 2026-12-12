@@ -1,0 +1,78 @@
+[
+ {
+  "query": "我的 React app 很卡，要不要換狀態管理套件？",
+  "expected": "mentor-council"
+ },
+ {
+  "query": "問前端導師：我們 5 個團隊要不要上 micro-frontends？",
+  "expected": "mentor-council"
+ },
+ {
+  "query": "我想離職全職做 SaaS，存款大概夠 10 個月，各領域怎麼看？",
+  "expected": "mentor-council"
+ },
+ {
+  "query": "客服機器人要用 RAG 還是 agent？幫我規劃架構和評估方式",
+  "expected": "mentor-council"
+ },
+ {
+  "query": "只要產品導師的意見：新功能要先做 A 還是 B？",
+  "expected": "mentor-council"
+ },
+ {
+  "query": "我接了一個案子，合約寫延遲交付每天罰總價 1%、沒有上限，著作權全歸業主，這樣有風險嗎？要怎麼談？",
+  "expected": "mentor-council"
+ },
+ {
+  "query": "我們的 API 每天 timeout 好幾次，要先加快取還是拆服務？給我計畫",
+  "expected": "mentor-council"
+ },
+ {
+  "query": "上次你建議我做 cohort 分析，我做了，發現第 4 週留存只有 6%，接下來怎麼辦？",
+  "expected": "mentor-council"
+ },
+ {
+  "query": "我帶 8 人團隊，兩個資深工程師常為技術方向吵架，已經影響交付，我該怎麼處理？",
+  "expected": "mentor-council"
+ },
+ {
+  "query": "訓練一個 UX 研究領域的導師",
+  "expected": "mentor-trainer"
+ },
+ {
+  "query": "新增一位資安導師，要能處理台灣中小企業的情境",
+  "expected": "mentor-trainer"
+ },
+ {
+  "query": "讓後端導師更強，補上資料庫遷移的判斷基準",
+  "expected": "mentor-trainer"
+ },
+ {
+  "query": "AI 工程導師的價格基準是不是過時了？幫它做健檢",
+  "expected": "mentor-trainer"
+ },
+ {
+  "query": "把剛剛這次諮詢的結果寫回前端導師的知識包，當成校準案例",
+  "expected": "mentor-trainer"
+ },
+ {
+  "query": "檢查一下所有導師知識包的格式有沒有問題",
+  "expected": "mentor-trainer"
+ },
+ {
+  "query": "幫我把這段英文翻成中文：The quick brown fox jumps over the lazy dog.",
+  "expected": "none"
+ },
+ {
+  "query": "寫一個 TypeScript 函式把陣列去重",
+  "expected": "none"
+ },
+ {
+  "query": "Node.js 22 的 LTS 什麼時候結束？",
+  "expected": "none"
+ },
+ {
+  "query": "把這段文字改得更口語一點：本公司致力於提供優質服務。",
+  "expected": "none"
+ }
+]
