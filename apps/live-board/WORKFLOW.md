@@ -17,9 +17,9 @@ Tiny 在專案對話提出需要專業判斷的問題時，協調者開一條新
 
 ```mermaid
 flowchart LR
-  A[讀 mentor-council SKILL.md] --> B[board.py new]
+  A[讀 mentor-council SKILL.md] --> B[board.py new + kit]
   B --> C[每位導師發言：board.py turn]
-  C --> D[board.py widget → post_widget]
+  C --> D[直接組卡片 → post_widget]
   D -->|還有發言| C
   D -->|裁決完成| E[board.py conclude]
   E --> F[post_message 通知 Tiny]
@@ -48,11 +48,11 @@ flowchart LR
    - ...
    EOF
    ```
-4. **把這則發言貼進討論串**（每則都做）：
-   ```bash
-   python3 apps/live-board/board.py widget <id> -1   # 印出 post_widget 的參數 JSON（widget、text、input）
-   ```
-   把印出的 `widget`、`text`、`input` 原樣傳給 `post_widget`。卡片內含導師頭像（64px data URI）、輪次、標題與內文。不要另外用 `post_message` 說明卡片。
+4. **把這則發言貼進討論串**（每則都做）。為了省 token，卡片由你直接組，不要把 `board.py widget` 的輸出讀回來再貼（同樣內容會多走兩趟）：
+   - 每場開會前跑一次 `python3 apps/live-board/board.py kit <id>`，記下印出的 CSS、各導師名稱與頭像片段（32px，約 0.3 KB）。
+   - 每則發言用剛寫進 `turn` 的內容組卡片：`CSS + <div class="mc">{頭像}<div><small><b>{名}</b>・{輪次}</small><h3>{標題}</h3>{內文 HTML}</div></div>`，以 `post_widget`（`widget: show_widget`，`input.title` 用 `<slug>-r<輪>-<序>`，`text` 用「名：標題」）送出。輪次標籤：議題、第 1 輪・獨立分析、質詢 → X、回應 → X、第 3 輪・整合裁決。
+   - 中文直接送原文，不要寫成 `\uXXXX` 跳脫字元，否則 token 約膨脹 3 倍。
+   - 不要另外用 `post_message` 說明卡片。`board.py widget <id> -1` 保留給除錯，或需要確認渲染結果時用。
    選用：要同步看板 artifact 時，`board.py stage <id>` 後 `get_artifact` 取版本再 `publish_files`（slug 見上表，衝突就重取版本重發）。
 5. **需要 Tiny 補資訊**（SKILL.md 步驟 2，缺的資訊會讓方向完全不同）：`board.py status <id> waiting --note "<要問什麼>"`，然後 `post_message` 一次問完。這和步驟 1 的「缺導師」是結論前唯二會打斷 Tiny 的情況。收到回答後 `status <id> discussing` 繼續。
 6. **結論**：

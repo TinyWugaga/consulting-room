@@ -211,31 +211,47 @@ def md_html(src):
 
 def avatar_uri(slug):
     import base64
-    f = Path(__file__).parent / "avatars-sm" / f"{slug}.webp"
+    f = Path(__file__).parent / "avatars-xs" / f"{slug}.webp"
     return "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() if f.exists() else None
 
 
-CARD_CSS = ("<style>.mc{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.6;color:var(--text-primary)}"
-            ".mc img,.mc .ini{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--border)}"
-            ".mc .ini{display:grid;place-items:center;font-weight:600;background:var(--surface-1)}"
-            ".mc .bd{flex:1;min-width:0;background:var(--surface-1);border:1px solid var(--border);border-radius:4px 14px 14px 14px;padding:10px 14px}"
-            ".mc .hd{font-size:13px;color:var(--text-secondary);display:flex;gap:8px;flex-wrap:wrap}.mc .hd b{color:var(--text-accent);font-size:14px}"
-            ".mc h3{margin:4px 0 6px;font-size:16px}.mc p{margin:0 0 6px}.mc ul,.mc ol{margin:0 0 6px;padding-left:1.3em}"
-            ".mc table{border-collapse:collapse;font-size:13px;margin:4px 0 8px;display:block;overflow-x:auto}.mc th,.mc td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--border)}"
-            ".mc code{font-size:13px}</style>")
+CARD_CSS = ("<style>.mc{display:flex;gap:10px;font-size:15px;line-height:1.6;color:var(--text-primary)}"
+            ".mc>img,.mc>i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;background:var(--surface-1)}"
+            ".mc>div{flex:1;min-width:0;background:var(--surface-1);border-radius:4px 12px 12px;padding:8px 12px}"
+            ".mc small{color:var(--text-secondary)}.mc h3{margin:2px 0 4px;font-size:16px}.mc p,.mc ul{margin:0 0 4px}"
+            ".mc table{border-collapse:collapse;font-size:13px}.mc td,.mc th{padding:3px 6px;border-bottom:1px solid var(--border);text-align:left}</style>")
+
+
+def mentor_name(s, slug):
+    names = {m["slug"]: m.get("name") for m in s["mentors"]}
+    return names.get(slug) or LOOKS.get(slug, (slug,))[0]
+
+
+def mentor_pic(s, slug):
+    av = avatar_uri(slug)
+    return f'<img src="{av}" alt="">' if av else f'<i>{esc(mentor_name(s, slug)[:1])}</i>'
+
+
+def turn_label(s, t):
+    if t["kind"] in ("analysis", "topic", "verdict"):
+        return ROUND_LABEL.get(t["round"], "追問")
+    to = mentor_name(s, t["to"]) if t.get("to") else None
+    return KIND_LABEL.get(t["kind"], t["kind"]) + (f" → {to}" if to else "")
+
+
+def cmd_kit(a):
+    s = load(a.id)
+    print("CSS:", CARD_CSS)
+    for slug in ["moderator"] + [m["slug"] for m in s["mentors"]]:
+        print(f"{slug}: {mentor_name(s, slug)} {mentor_pic(s, slug)}")
+    print('卡片：CSS + <div class="mc">{頭像}<div><small><b>{名}</b>・{輪次}</small><h3>{標題}</h3>{內文 HTML}</div></div>')
 
 
 def cmd_widget(a):
     s = load(a.id)
     t = s["turns"][a.turn]
-    names = {m["slug"]: m.get("name") for m in s["mentors"]}
-    name = names.get(t["mentor"]) or LOOKS.get(t["mentor"], (t["mentor"],))[0]
-    to = (names.get(t["to"]) or LOOKS.get(t["to"], (t["to"],))[0]) if t.get("to") else None
-    av = avatar_uri(t["mentor"])
-    pic = f'<img src="{av}" alt="">' if av else f'<span class="ini">{esc(name[:1])}</span>'
-    kind = KIND_LABEL.get(t["kind"], t["kind"]) + (f" → {esc(to)}" if to else "")
-    code = (CARD_CSS + f'<div class="mc">{pic}<div class="bd"><div class="hd"><b>{esc(name)}</b>'
-            f'<span>{esc(ROUND_LABEL.get(t["round"], "追問")) if t["kind"] in ("analysis", "topic", "verdict") else kind}</span></div>'
+    name = mentor_name(s, t["mentor"])
+    code = (CARD_CSS + f'<div class="mc">{mentor_pic(s, t["mentor"])}<div><small><b>{esc(name)}</b>・{esc(turn_label(s, t))}</small>'
             f'<h3>{esc(t["title"])}</h3>{md_html(t["body"])}</div></div>')
     slug = re.sub(r"[^A-Za-z0-9_-]", "-", f'{t["mentor"]}-r{t["round"]}-{a.turn}')[:80]
     print(json.dumps({"widget": "show_widget", "text": f"{name}：{t['title']}",
@@ -300,6 +316,10 @@ def main():
     w.add_argument("id")
     w.add_argument("turn", type=int, help="turns 索引，-1 為最新一則")
     w.set_defaults(fn=cmd_widget)
+
+    k = sub.add_parser("kit", help="印出這場會議的卡片 CSS 與各導師頭像，每場讀一次")
+    k.add_argument("id")
+    k.set_defaults(fn=cmd_kit)
 
     sh = sub.add_parser("show")
     sh.add_argument("id")
