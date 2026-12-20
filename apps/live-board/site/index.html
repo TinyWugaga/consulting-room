@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>即時導師諮詢室</title>
+<meta name="claude:search" content="即時導師諮詢室看板：每個問題一場導師會議，依輪次顯示各領域導師的頭像、獨立分析、交叉質詢與整合裁決，結論出來後置頂。左側列出所有諮詢紀錄與進行狀態，像一個多人會議的聊天紀錄或審議記錄板。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rooms">
+    <h1>即時導師諮詢室</h1>
+    <p class="rooms-hint">在專案對話提問，導師會在新的討論串開會；這裡即時顯示討論過程。</p>
+    <nav id="list" aria-label="諮詢紀錄"></nav>
+  </aside>
+  <main id="main" tabindex="-1"><p class="empty">讀取中…</p></main>
+</div>
+<script src="mentors.js"></script>
+<script src="md.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
