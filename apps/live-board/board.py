@@ -157,6 +157,89 @@ def cmd_stage(a):
     print(json.dumps([{"as": f, "path": str((out / f).resolve())} for f in files], ensure_ascii=False))
 
 
+LOOKS = {
+    "product-development": ("產品導師", "c-blue"),
+    "frontend-engineering": ("前端導師", "c-pink"),
+    "backend-engineering": ("後端導師", "c-green"),
+    "ai-engineering": ("AI 導師", "c-teal"),
+    "personal-finance": ("理財導師", "c-coral"),
+    "moderator": ("主持人", "c-gray"),
+}
+KIND_LABEL = {"topic": "定義議題", "analysis": "獨立分析", "challenge": "質詢", "response": "回應", "verdict": "整合裁決", "note": "補充"}
+ROUND_LABEL = {0: "議題", 1: "第 1 輪・獨立分析", 2: "第 2 輪・交叉質詢", 3: "第 3 輪・整合裁決"}
+
+
+def esc(t):
+    import html
+    return html.escape(str(t or ""))
+
+
+def md_html(src):
+    import html as h
+    out, items = [], []
+    def inline(t):
+        t = h.escape(t)
+        t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+        return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
+    lines = (src or "").splitlines()
+    i = 0
+    while i < len(lines):
+        l = lines[i].strip()
+        if not l:
+            i += 1
+            continue
+        if l.startswith("|") and i + 1 < len(lines) and re.match(r"^\|?\s*:?-{2,}", lines[i + 1].strip()):
+            row = lambda x: [c.strip() for c in x.strip().strip("|").split("|")]
+            head = row(l); i += 2; body = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                body.append(row(lines[i])); i += 1
+            out.append("<table><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr>" +
+                       "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body) + "</table>")
+            continue
+        m = re.match(r"^(?:[-*]|(\d+)\.)\s+(.*)", l)
+        if m:
+            tag = "ol" if m.group(1) else "ul"; items = []
+            while i < len(lines) and re.match(r"^\s*(?:[-*]|\d+\.)\s+", lines[i]):
+                items.append(re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", lines[i])); i += 1
+            out.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+            continue
+        out.append(f"<p>{inline(l)}</p>"); i += 1
+    return "".join(out)
+
+
+def avatar_uri(slug):
+    import base64
+    f = Path(__file__).parent / "avatars-sm" / f"{slug}.webp"
+    return "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() if f.exists() else None
+
+
+CARD_CSS = ("<style>.mc{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.6;color:var(--text-primary)}"
+            ".mc img,.mc .ini{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--border)}"
+            ".mc .ini{display:grid;place-items:center;font-weight:600;background:var(--surface-1)}"
+            ".mc .bd{flex:1;min-width:0;background:var(--surface-1);border:1px solid var(--border);border-radius:4px 14px 14px 14px;padding:10px 14px}"
+            ".mc .hd{font-size:13px;color:var(--text-secondary);display:flex;gap:8px;flex-wrap:wrap}.mc .hd b{color:var(--text-accent);font-size:14px}"
+            ".mc h3{margin:4px 0 6px;font-size:16px}.mc p{margin:0 0 6px}.mc ul,.mc ol{margin:0 0 6px;padding-left:1.3em}"
+            ".mc table{border-collapse:collapse;font-size:13px;margin:4px 0 8px;display:block;overflow-x:auto}.mc th,.mc td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--border)}"
+            ".mc code{font-size:13px}</style>")
+
+
+def cmd_widget(a):
+    s = load(a.id)
+    t = s["turns"][a.turn]
+    names = {m["slug"]: m.get("name") for m in s["mentors"]}
+    name = names.get(t["mentor"]) or LOOKS.get(t["mentor"], (t["mentor"],))[0]
+    to = (names.get(t["to"]) or LOOKS.get(t["to"], (t["to"],))[0]) if t.get("to") else None
+    av = avatar_uri(t["mentor"])
+    pic = f'<img src="{av}" alt="">' if av else f'<span class="ini">{esc(name[:1])}</span>'
+    kind = KIND_LABEL.get(t["kind"], t["kind"]) + (f" → {esc(to)}" if to else "")
+    code = (CARD_CSS + f'<div class="mc">{pic}<div class="bd"><div class="hd"><b>{esc(name)}</b>'
+            f'<span>{esc(ROUND_LABEL.get(t["round"], "追問")) if t["kind"] in ("analysis", "topic", "verdict") else kind}</span></div>'
+            f'<h3>{esc(t["title"])}</h3>{md_html(t["body"])}</div></div>')
+    slug = re.sub(r"[^A-Za-z0-9_-]", "-", f'{t["mentor"]}-r{t["round"]}-{a.turn}')[:80]
+    print(json.dumps({"widget": "show_widget", "text": f"{name}：{t['title']}",
+                      "input": {"title": slug, "widget_code": code}}, ensure_ascii=False))
+
+
 def cmd_show(a):
     s = load(a.id)
     print(f"{s['id']} [{s['status']}] {s['question']}")
@@ -210,6 +293,11 @@ def main():
     sg.add_argument("ids", nargs="*")
     sg.add_argument("--out", default=".board-out")
     sg.set_defaults(fn=cmd_stage)
+
+    w = sub.add_parser("widget", help="印出某則發言的 post_widget 參數")
+    w.add_argument("id")
+    w.add_argument("turn", type=int, help="turns 索引，-1 為最新一則")
+    w.set_defaults(fn=cmd_widget)
 
     sh = sub.add_parser("show")
     sh.add_argument("id")

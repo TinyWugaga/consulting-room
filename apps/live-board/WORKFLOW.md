@@ -2,7 +2,7 @@
 
 Tiny 在專案對話提出需要專業判斷的問題時，協調者開一條新討論串，任務寫「依 `apps/live-board/WORKFLOW.md` 諮詢：<問題>」並附上 Tiny 的原訊息。接手的討論串照下面做。
 
-目標：討論過程即時出現在看板上（導師頭像＋各輪建議），**有結論才發訊息通知 Tiny**。
+目標：討論過程直接出現在**這條討論串**裡，每則導師發言是一張帶頭像的卡片，**結論出來才用 `post_message` 通知 Tiny**。看板 artifact 是選用的歷史總覽。
 
 ## 固定資訊
 
@@ -19,9 +19,9 @@ Tiny 在專案對話提出需要專業判斷的問題時，協調者開一條新
 flowchart LR
   A[讀 mentor-council SKILL.md] --> B[board.py new]
   B --> C[每位導師發言：board.py turn]
-  C --> D[stage + publish_files]
+  C --> D[board.py widget → post_widget]
   D -->|還有發言| C
-  D -->|裁決完成| E[board.py conclude + 發布]
+  D -->|裁決完成| E[board.py conclude]
   E --> F[post_message 通知 Tiny]
 ```
 
@@ -48,18 +48,18 @@ flowchart LR
    - ...
    EOF
    ```
-4. **發布到看板**（每則發言後都做，Tiny 開著看板就會看到畫面更新）：
+4. **把這則發言貼進討論串**（每則都做）：
    ```bash
-   python3 apps/live-board/board.py stage <id>   # 印出 publish_files 要的 files 清單
+   python3 apps/live-board/board.py widget <id> -1   # 印出 post_widget 的參數 JSON（widget、text、input）
    ```
-   先 `get_artifact` 取 live 版本，再 `publish_files`（slug 如上、`base_version`＝剛取的版本、`files`＝印出的清單，不帶 mode）。遇到版本衝突就重新 `get_artifact` 再發一次；其他討論串也在寫同一個看板，`stage` 會把所有人的紀錄合進 `index.json`。
-5. **需要 Tiny 補資訊**（SKILL.md 步驟 2，缺的資訊會讓方向完全不同）：`board.py status <id> waiting --note "<要問什麼>"`、發布，然後 `post_message` 一次問完。這是唯一在結論前通知 Tiny 的情況。收到回答後 `status <id> discussing` 繼續。
+   把印出的 `widget`、`text`、`input` 原樣傳給 `post_widget`。卡片內含導師頭像（64px data URI）、輪次、標題與內文。不要另外用 `post_message` 說明卡片。
+   選用：要同步看板 artifact 時，`board.py stage <id>` 後 `get_artifact` 取版本再 `publish_files`（slug 見上表，衝突就重取版本重發）。
+5. **需要 Tiny 補資訊**（SKILL.md 步驟 2，缺的資訊會讓方向完全不同）：`board.py status <id> waiting --note "<要問什麼>"`，然後 `post_message` 一次問完。這是唯一在結論前通知 Tiny 的情況。收到回答後 `status <id> discussing` 繼續。
 6. **結論**：
    - 完整輸出（SKILL.md 的輸出格式）寫到 `/mnt/project-files/consultations/<id>.md`。
    - `board.py conclude <id> --summary "<一兩句結論>" --body-file -`，內文放「下一步」與「停損／改變結論的條件」。
-   - 發布到看板。
-7. **通知**：`post_message` 一則，80 字內：結論一句話、看板連結 `https://claude.ai/artifact/2MTTX2p3uFvUaf9ysyJ4B7#<id>`，附上完整報告檔。討論串保持開著，Tiny 可能追問；追問的回答也照步驟 3–4 追加到同一筆紀錄（round 用 4 以後，kind 用 `note` 或導師的 `analysis`）。
+7. **通知**：`post_message` 一則，80 字內：結論一句話與下一步，附上完整報告檔。討論串保持開著，Tiny 可能追問；追問的回答也照步驟 3–4 追加並貼卡片（round 用 4 以後，kind 用 `note` 或導師的 `analysis`）。
 
 ## 進度清單
 
-討論串的 checklist 一輪一行（議題、獨立分析、交叉質詢、整合裁決、結論），它不會通知 Tiny。過程中不要用 `post_message` 回報進度。
+討論串的 checklist 一輪一行（議題、獨立分析、交叉質詢、整合裁決、結論），它不會通知 Tiny。過程中只貼導師卡片，不要用 `post_message` 回報進度。
