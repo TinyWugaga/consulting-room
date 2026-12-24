@@ -163,6 +163,7 @@ LOOKS = {
     "backend-engineering": ("後端導師", "c-green"),
     "ai-engineering": ("AI 導師", "c-teal"),
     "personal-finance": ("理財導師", "c-coral"),
+    "growth-marketing": ("行銷導師", "c-purple"),
     "moderator": ("主持人", "c-gray"),
 }
 KIND_LABEL = {"topic": "定義議題", "analysis": "獨立分析", "challenge": "質詢", "response": "回應", "verdict": "整合裁決", "note": "補充"}

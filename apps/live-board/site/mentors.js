@@ -4,5 +4,6 @@ window.MENTORS = {
   'backend-engineering': { name: '後端導師', avatar: 'avatars/backend-engineering.webp', accent: '#7f9a7b' },
   'ai-engineering': { name: 'AI 導師', avatar: 'avatars/ai-engineering.webp', accent: '#6f9bb0' },
   'personal-finance': { name: '理財導師', avatar: 'avatars/personal-finance.webp', accent: '#d9695c' },
+  'growth-marketing': { name: '行銷導師', avatar: 'avatars/growth-marketing.webp', accent: '#8f7bb0' },
   moderator: { name: '主持人', accent: '#5a4e45' }
 };
